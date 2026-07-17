@@ -8,7 +8,6 @@ import {
     LayoutList,
     BellRing,
     Projector,
-    RefreshCw,
     Info,
     DollarSign,
     Glasses,
@@ -29,104 +28,103 @@ import {
 import { NavUser } from "./nav-user";
 import { NavMain } from "./nav-main";
 import { NavProjects } from "./nav-proyects";
+import { Logo } from "@/components/logo";
+import { useAuthUser } from "@/lib/api/hooks";
 
-const data = {
-    user: {
-        name: "Administrador",
-        email: "admin@role.com",
-        avatar: "/avatars/shadcn.jpg",
-    }, navMain: [
-        {
-            title: "Admin",
-            icon: ChartArea,
-            url: "/home",
-        },
-        {
-            title: "Categorias",
-            url: "/categorias",
-            icon: LayoutList,
-        },
-        {
-            title: "Banners",
-            url: "#",
-            icon: Projector,
-        },
-        {
-            title: "Consejos",
-            url: "#",
-            icon: Info,
-        },
-        {
-            title: "Notificaciones",
-            url: "#",
-            icon: BellRing,
-            isActive: true,
-            items: [
-                {
-                    title: "Push",
-                    url: "#",
-                },
-                {
-                    title: "Whatsapp",
-                    url: "#",
-                },
-                {
-                    title: "Mail",
-                    url: "#",
-                },
-            ],
-        },
-        {
-            title: "Correos",
-            url: "#",
-            icon: Mail,
-            items: [
-                {
-                    title: "Plantillas",
-                    url: "#",
-                },
-                {
-                    title: "Gestión de correos",
-                    url: "#",
-                }
-            ],
-        },
-        {
-            title: "Soporte",
-            url: "#",
-            icon: Glasses,
-        },
-        {
-            title: "Configuración",
-            url: "#",
-            icon: Settings2,
-        },
-    ],
-    projects: [
-        {
-            name: "Feautures Flags",
-            url: "#",
-            icon: ToggleLeft,
-        },
-        {
-            name: "Campañas de Marketing",
-            url: "#",
-            icon: Megaphone,
-        },
-        {
-            name: "Anuncios",
-            url: "#",
-            icon: BadgeDollarSign,
-        },
-        {
-            name: "Comisiones",
-            url: "#",
-            icon: DollarSign,
-        },
-    ],
-};
+const navMain = [
+    {
+        title: "Admin",
+        icon: ChartArea,
+        url: "/home",
+    },
+    {
+        title: "Categorias",
+        url: "/categorias",
+        icon: LayoutList,
+    },
+    {
+        title: "Banners",
+        url: "#",
+        icon: Projector,
+    },
+    {
+        title: "Consejos",
+        url: "#",
+        icon: Info,
+    },
+    {
+        title: "Notificaciones",
+        url: "#",
+        icon: BellRing,
+        isActive: true,
+        items: [
+            {
+                title: "Push",
+                url: "#",
+            },
+            {
+                title: "Whatsapp",
+                url: "#",
+            },
+            {
+                title: "Mail",
+                url: "#",
+            },
+        ],
+    },
+    {
+        title: "Correos",
+        url: "#",
+        icon: Mail,
+        items: [
+            {
+                title: "Plantillas",
+                url: "#",
+            },
+            {
+                title: "Gestión de correos",
+                url: "#",
+            }
+        ],
+    },
+    {
+        title: "Soporte",
+        url: "#",
+        icon: Glasses,
+    },
+    {
+        title: "Configuración",
+        url: "#",
+        icon: Settings2,
+    },
+]
+
+const projects = [
+    {
+        name: "Feautures Flags",
+        url: "#",
+        icon: ToggleLeft,
+    },
+    {
+        name: "Campañas de Marketing",
+        url: "#",
+        icon: Megaphone,
+    },
+    {
+        name: "Anuncios",
+        url: "#",
+        icon: BadgeDollarSign,
+    },
+    {
+        name: "Comisiones",
+        url: "#",
+        icon: DollarSign,
+    },
+]
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+    const { data: user } = useAuthUser()
+
     return (
         <Sidebar collapsible="icon" {...props}>
             <SidebarHeader>
@@ -134,25 +132,46 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             size="lg"
-                            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground [&_svg]:size-[unset]"
                         >
-                            <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                                <RefreshCw className="size-4" />
-                            </div>
+
+                            <Logo variant="icon" size={40} />
+
+
+
                             <div className="grid flex-1 text-left text-sm leading-tight">
-                                <span className="truncate font-medium">Role</span>
-                                <span className="truncate text-xs">Panel de administración</span>
+                                <Logo
+                                    variant="wordmark"
+                                    className="h-5 w-auto text-sidebar-foreground"
+                                />
+                                <span className="truncate text-xs text-sidebar-foreground/80">Panel de administración</span>
                             </div>
                         </SidebarMenuButton>
+
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
             <SidebarContent>
-                <NavMain items={data.navMain} />
-                <NavProjects projects={data.projects} />
+                <NavMain items={navMain} />
+                <NavProjects projects={projects} />
             </SidebarContent>
             <SidebarFooter>
-                <NavUser user={data.user} />
+                {user ? (
+                    <NavUser
+                        user={{
+                            name: user.full_name ?? user.email ?? 'Admin',
+                            email: user.email ?? '',
+                            avatar: user.avatar_url ?? undefined,
+                        }}
+                    />
+                ) : (
+                    <NavUser
+                        user={{
+                            name: 'Cargando...',
+                            email: '',
+                        }}
+                    />
+                )}
             </SidebarFooter>
             <SidebarRail />
         </Sidebar>

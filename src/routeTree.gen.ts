@@ -11,9 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SingupRouteImport } from './routes/singup'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as HomeRouteImport } from './routes/home'
-import { Route as CategoriasRouteImport } from './routes/categorias'
+import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LayoutHomeRouteImport } from './routes/_layout.home'
+import { Route as LayoutCategoriasRouteImport } from './routes/_layout.categorias'
 
 const SingupRoute = SingupRouteImport.update({
   id: '/singup',
@@ -25,14 +26,8 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HomeRoute = HomeRouteImport.update({
-  id: '/home',
-  path: '/home',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CategoriasRoute = CategoriasRouteImport.update({
-  id: '/categorias',
-  path: '/categorias',
+const LayoutRoute = LayoutRouteImport.update({
+  id: '/_layout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -40,41 +35,58 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LayoutHomeRoute = LayoutHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutCategoriasRoute = LayoutCategoriasRouteImport.update({
+  id: '/categorias',
+  path: '/categorias',
+  getParentRoute: () => LayoutRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/categorias': typeof CategoriasRoute
-  '/home': typeof HomeRoute
   '/login': typeof LoginRoute
   '/singup': typeof SingupRoute
+  '/categorias': typeof LayoutCategoriasRoute
+  '/home': typeof LayoutHomeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/categorias': typeof CategoriasRoute
-  '/home': typeof HomeRoute
   '/login': typeof LoginRoute
   '/singup': typeof SingupRoute
+  '/categorias': typeof LayoutCategoriasRoute
+  '/home': typeof LayoutHomeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/categorias': typeof CategoriasRoute
-  '/home': typeof HomeRoute
+  '/_layout': typeof LayoutRouteWithChildren
   '/login': typeof LoginRoute
   '/singup': typeof SingupRoute
+  '/_layout/categorias': typeof LayoutCategoriasRoute
+  '/_layout/home': typeof LayoutHomeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/categorias' | '/home' | '/login' | '/singup'
+  fullPaths: '/' | '/login' | '/singup' | '/categorias' | '/home'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/categorias' | '/home' | '/login' | '/singup'
-  id: '__root__' | '/' | '/categorias' | '/home' | '/login' | '/singup'
+  to: '/' | '/login' | '/singup' | '/categorias' | '/home'
+  id:
+    | '__root__'
+    | '/'
+    | '/_layout'
+    | '/login'
+    | '/singup'
+    | '/_layout/categorias'
+    | '/_layout/home'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CategoriasRoute: typeof CategoriasRoute
-  HomeRoute: typeof HomeRoute
+  LayoutRoute: typeof LayoutRouteWithChildren
   LoginRoute: typeof LoginRoute
   SingupRoute: typeof SingupRoute
 }
@@ -95,18 +107,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/home': {
-      id: '/home'
-      path: '/home'
-      fullPath: '/home'
-      preLoaderRoute: typeof HomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/categorias': {
-      id: '/categorias'
-      path: '/categorias'
-      fullPath: '/categorias'
-      preLoaderRoute: typeof CategoriasRouteImport
+    '/_layout': {
+      id: '/_layout'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof LayoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -116,13 +121,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_layout/home': {
+      id: '/_layout/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof LayoutHomeRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/categorias': {
+      id: '/_layout/categorias'
+      path: '/categorias'
+      fullPath: '/categorias'
+      preLoaderRoute: typeof LayoutCategoriasRouteImport
+      parentRoute: typeof LayoutRoute
+    }
   }
 }
 
+interface LayoutRouteChildren {
+  LayoutCategoriasRoute: typeof LayoutCategoriasRoute
+  LayoutHomeRoute: typeof LayoutHomeRoute
+}
+
+const LayoutRouteChildren: LayoutRouteChildren = {
+  LayoutCategoriasRoute: LayoutCategoriasRoute,
+  LayoutHomeRoute: LayoutHomeRoute,
+}
+
+const LayoutRouteWithChildren =
+  LayoutRoute._addFileChildren(LayoutRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CategoriasRoute: CategoriasRoute,
-  HomeRoute: HomeRoute,
+  LayoutRoute: LayoutRouteWithChildren,
   LoginRoute: LoginRoute,
   SingupRoute: SingupRoute,
 }

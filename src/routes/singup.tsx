@@ -1,14 +1,56 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
-import { useState } from 'react'
+import * as z from 'zod'
+
+import { Button } from '@/components/ui/button'
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card'
+import {
+    Field,
+    FieldError,
+    FieldGroup,
+    FieldLabel,
+} from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { getToken } from '@/lib/api/client'
+import { useRegister } from '@/lib/api/hooks'
 
 export const Route = createFileRoute('/singup')({
+    beforeLoad: () => {
+        if (getToken()) {
+            throw redirect({ to: '/home' })
+        }
+    },
     component: RouteComponent,
+    head: () => ({
+        meta: [
+            {
+                title: 'Registrarse | Role',
+            },
+        ],
+    }),
+})
+
+const signupSchema = z.object({
+    name: z.string().min(1, 'Name is required').min(2, 'Name must be at least 2 characters'),
+    email: z
+        .string()
+        .min(1, 'Email is required')
+        .email('Invalid email address'),
+    password: z
+        .string()
+        .min(1, 'Password is required')
+        .min(8, 'Password must be at least 8 characters'),
 })
 
 function RouteComponent() {
-    // 1. Estado local para controlar el bloqueo por spam
-    const [isCoolingDown, setIsCoolingDown] = useState(false)
+    const navigate = useNavigate()
+    const registerMutation = useRegister()
 
     const form = useForm({
         defaultValues: {
@@ -16,164 +58,147 @@ function RouteComponent() {
             email: '',
             password: '',
         },
-        onSubmit: async ({ value, formApi }) => {
-            try {
-                // const res = await fetch('/api/signup', {
-                //     method: 'POST',
-                //     headers: { 'Content-Type': 'application/json' },
-                //     body: JSON.stringify(value),
-                // })
-                await new Promise((resolve) => setTimeout(resolve, 1000)) // Simulamos un retraso de 1 segundo
-                throw new Error('Error al registrar')
-                // if (!res.ok) {
-                //     const data = await res.json().catch(() => null)
-                //     throw new Error(data?.message ?? 'Error al registrar')
-                // }
-            } catch (e) {
-                const message = e instanceof Error ? e.message : 'Error de conexion'
-
-                // 1. Establecemos el error de envío (esto pone canSubmit en false)
-                formApi.setErrorMap({ submit: message })
-
-                // 2. Activamos el bloqueo temporal
-                setIsCoolingDown(true)
-
-                setTimeout(() => {
-                    // 3. Quitamos el bloqueo del botón
-                    setIsCoolingDown(false)
-
-                    // 4. ¡EL PASO CLAVE! Limpiamos el error de envío para que canSubmit vuelva a ser true
-                    formApi.setErrorMap({ submit: undefined })
-                }, 5000)
-            }
-        }
+        validators: {
+            onSubmit: signupSchema,
+        },
+        onSubmit: async ({ value }) => {
+            await registerMutation.mutateAsync(
+                {
+                    email: value.email,
+                    password: value.password,
+                    full_name: value.name,
+                },
+                {
+                    onSuccess: () => {
+                        navigate({ to: '/home' })
+                    },
+                },
+            )
+        },
     })
 
     return (
-        <div className="flex justify-center items-center min-h-screen">
-            <div className="w-1/4 p-8 mx-auto border border-gray-300 rounded-lg shadow-md">
-                <h1 className="text-xl font-bold">Sign Up</h1>
-                <form
-                    className="flex flex-col gap-4 mt-8"
-                    onSubmit={(e) => {
-                        e.preventDefault()
-                        e.stopPropagation()
-                        form.handleSubmit()
-                    }}
-                >
-                    {/* --- Input de Name --- */}
-                    <form.Field
-                        name="name"
-                        validators={{
-                            onBlur: ({ value }) => !value ? 'Name is required' : undefined,
-                        }}
-                    >
-                        {(field) => (
-                            <div className="flex flex-col gap-1">
-                                <input
-                                    className="border p-2 rounded"
-                                    type="text"
-                                    placeholder="Name"
-                                    value={field.state.value}
-                                    onChange={(e) => field.handleChange(e.target.value)}
-                                    onBlur={field.handleBlur}
-                                />
-                                {field.state.meta.errors.length > 0 && (
-                                    <p className="text-red-500 text-xs">{field.state.meta.errors[0]}</p>
-                                )}
-                            </div>
-                        )}
-                    </form.Field>
+        <div className="flex justify-center items-center min-h-screen bg-gray-50">
+            <Card className="w-full max-w-md">
+                <CardHeader>
+                    <CardTitle className="text-2xl">Sign Up</CardTitle>
+                    <CardDescription>
+                        Crea tu cuenta para comenzar
+                    </CardDescription>
+                </CardHeader>
 
-                    {/* --- Input de Email --- */}
-                    <form.Field
-                        name="email"
-                        validators={{
-                            onBlur: ({ value }) => {
-                                if (!value) return 'Email is required'
-                                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
-                                    return 'Invalid email'
-                                return undefined
-                            },
+                <CardContent>
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            form.handleSubmit()
                         }}
+                        className="space-y-6"
                     >
-                        {(field) => (
-                            <div className="flex flex-col gap-1">
-                                <input
-                                    className="border p-2 rounded"
-                                    type="email"
-                                    placeholder="Email"
-                                    value={field.state.value}
-                                    onChange={(e) => field.handleChange(e.target.value)}
-                                    onBlur={field.handleBlur}
-                                />
-                                {field.state.meta.errors.length > 0 && (
-                                    <p className="text-red-500 text-xs">{field.state.meta.errors[0]}</p>
-                                )}
-                            </div>
-                        )}
-                    </form.Field>
+                        <FieldGroup>
+                            <form.Field
+                                name="name"
+                                children={(field) => {
+                                    const isInvalid =
+                                        field.state.meta.isTouched && !field.state.meta.isValid
 
-                    {/* --- Input de Password --- */}
-                    <form.Field
-                        name="password"
-                        validators={{
-                            onBlur: ({ value }) => {
-                                if (!value) return 'Password is required'
-                                if (value.length < 8)
-                                    return 'Password must be at least 8 characters'
-                                return undefined
-                            },
-                        }}
-                    >
-                        {(field) => (
-                            <div className="flex flex-col gap-1">
-                                <input
-                                    className="border p-2 rounded"
-                                    type="password"
-                                    placeholder="Password"
-                                    value={field.state.value}
-                                    onChange={(e) => field.handleChange(e.target.value)}
-                                    onBlur={field.handleBlur}
-                                />
-                                {field.state.meta.errors.length > 0 && (
-                                    <p className="text-red-500 text-xs">{field.state.meta.errors[0]}</p>
-                                )}
-                            </div>
-                        )}
-                    </form.Field>
+                                    return (
+                                        <Field data-invalid={isInvalid}>
+                                            <FieldLabel htmlFor={field.name}>Nombre</FieldLabel>
+                                            <Input
+                                                id={field.name}
+                                                name={field.name}
+                                                type="text"
+                                                placeholder="Tu nombre"
+                                                value={field.state.value}
+                                                onBlur={field.handleBlur}
+                                                onChange={(e) => field.handleChange(e.target.value)}
+                                                aria-invalid={isInvalid}
+                                            />
+                                            {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                                        </Field>
+                                    )
+                                }}
+                            />
 
-                    {/* --- Suscripción del estado para el botón --- */}
-                    <form.Subscribe
-                        selector={(state) => [state.canSubmit, state.isSubmitting, state.errorMap]}
-                    >
-                        {([canSubmit, isSubmitting, errorMap]) => (
-                            <>
-                                {errorMap.submit && (
-                                    <p className="text-red-500 text-sm">
-                                        {/* En TanStack Form v0, errorMap.submit puede ser un string o un objeto error */}
-                                        {typeof errorMap.submit === 'string'
-                                            ? errorMap.submit
-                                            : (errorMap.submit as any)?.message}
-                                    </p>
-                                )}
-                                <button
-                                    className="px-4 py-2 text-white bg-blue-500 rounded hover:bg-blue-600 disabled:opacity-50"
+                            <form.Field
+                                name="email"
+                                children={(field) => {
+                                    const isInvalid =
+                                        field.state.meta.isTouched && !field.state.meta.isValid
+
+                                    return (
+                                        <Field data-invalid={isInvalid}>
+                                            <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                                            <Input
+                                                id={field.name}
+                                                name={field.name}
+                                                type="email"
+                                                placeholder="tu@email.com"
+                                                value={field.state.value}
+                                                onBlur={field.handleBlur}
+                                                onChange={(e) => field.handleChange(e.target.value)}
+                                                aria-invalid={isInvalid}
+                                            />
+                                            {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                                        </Field>
+                                    )
+                                }}
+                            />
+
+                            <form.Field
+                                name="password"
+                                children={(field) => {
+                                    const isInvalid =
+                                        field.state.meta.isTouched && !field.state.meta.isValid
+
+                                    return (
+                                        <Field data-invalid={isInvalid}>
+                                            <FieldLabel htmlFor={field.name}>Contraseña</FieldLabel>
+                                            <Input
+                                                id={field.name}
+                                                name={field.name}
+                                                type="password"
+                                                placeholder="••••••••"
+                                                value={field.state.value}
+                                                onBlur={field.handleBlur}
+                                                onChange={(e) => field.handleChange(e.target.value)}
+                                                aria-invalid={isInvalid}
+                                            />
+                                            {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                                        </Field>
+                                    )
+                                }}
+                            />
+                        </FieldGroup>
+
+                        {registerMutation.isError && (
+                            <p className="text-sm text-destructive text-center">
+                                {registerMutation.error instanceof Error
+                                    ? registerMutation.error.message
+                                    : 'Error al registrar'}
+                            </p>
+                        )}
+
+                        <form.Subscribe
+                            selector={(state) => [state.canSubmit, state.isSubmitting]}
+                        >
+                            {([canSubmit, isSubmitting]) => (
+                                <Button
                                     type="submit"
-                                    // 3. Deshabilitamos si está enviando, si hay errores de validación, o si está en tiempo de espera
-                                    disabled={!canSubmit || isSubmitting || isCoolingDown}
+                                    className="w-full"
+                                    disabled={!canSubmit || isSubmitting || registerMutation.isPending}
                                 >
-                                    {isSubmitting
-                                        ? 'Signing up...'
-                                        : isCoolingDown
-                                            ? 'Please wait...'
-                                            : 'Sign Up'}
-                                </button>
-                            </>
-                        )}
-                    </form.Subscribe>
-                </form>
-            </div>
+                                    {isSubmitting || registerMutation.isPending
+                                        ? 'Creando cuenta...'
+                                        : 'Crear Cuenta'}
+                                </Button>
+                            )}
+                        </form.Subscribe>
+                    </form>
+                </CardContent>
+            </Card>
         </div>
     )
 }

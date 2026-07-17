@@ -1,5 +1,5 @@
 import { ChevronRight, type LucideIcon } from "lucide-react"
-
+import { Link, useLocation } from '@tanstack/react-router'
 import {
     Collapsible,
     CollapsibleContent,
@@ -28,16 +28,22 @@ type NavItem = {
 }
 
 export function NavMain({ items }: { items: NavItem[] }) {
+    const location = useLocation()
+    const currentPath = location.pathname
+
     return (
         <SidebarGroup className="w-full min-w-0">
             <SidebarGroupLabel>Acciones</SidebarGroupLabel>
 
             <SidebarMenu className="w-full">
-                {items.map((item) =>
-                    item.items?.length ? (
+                {items.map((item) => {
+                    const hasSubItems = !!item.items?.length
+                    const isSubItemActive = hasSubItems && item.items?.some(subItem => currentPath === subItem.url)
+
+                    return hasSubItems ? (
                         <Collapsible
                             key={item.title}
-                            defaultOpen={item.isActive}
+                            defaultOpen={item.isActive || isSubItemActive}
                             className="group/collapsible w-full"
                             render={<SidebarMenuItem className="w-full" />}
                         >
@@ -46,6 +52,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                                     <SidebarMenuButton
                                         tooltip={item.title}
                                         className="flex w-full min-w-0 items-center"
+                                        isActive={isSubItemActive}
                                     />
                                 }
                             >
@@ -56,14 +63,15 @@ export function NavMain({ items }: { items: NavItem[] }) {
 
                             <CollapsibleContent className="w-full">
                                 <SidebarMenuSub className="w-full">
-                                    {item.items.map((subItem) => (
+                                    {item.items?.map((subItem) => (
                                         <SidebarMenuSubItem
                                             key={subItem.title}
                                             className="w-full"
                                         >
                                             <SidebarMenuSubButton
                                                 className="w-full"
-                                                render={<a href={subItem.url} />}
+                                                render={<Link to={subItem.url} />}
+                                                isActive={currentPath === subItem.url}
                                             >
                                                 <span>{subItem.title}</span>
                                             </SidebarMenuSubButton>
@@ -77,14 +85,15 @@ export function NavMain({ items }: { items: NavItem[] }) {
                             <SidebarMenuButton
                                 tooltip={item.title}
                                 className="flex w-full min-w-0 items-center"
-                                render={<a href={item.url} />}
+                                render={<Link to={item.url} />}
+                                isActive={currentPath === item.url}
                             >
                                 {item.icon && <item.icon />}
                                 <span className="min-w-0 flex-1 truncate">{item.title}</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     )
-                )}
+                })}
             </SidebarMenu>
         </SidebarGroup>
     )
