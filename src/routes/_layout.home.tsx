@@ -20,7 +20,7 @@ function HomePage() {
   }
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="w-full p-8 space-y-6 bg-red-50 rounded-lg">
       <h1 className="text-4xl font-bold">
         Bienvenido, {user?.full_name ?? user?.email ?? 'Admin'}
       </h1>

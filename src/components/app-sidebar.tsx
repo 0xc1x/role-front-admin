@@ -30,6 +30,7 @@ import { NavMain } from "./nav-main";
 import { NavProjects } from "./nav-proyects";
 import { Logo } from "@/components/logo";
 import { useAuthUser } from "@/lib/api/hooks";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const navMain = [
     {
@@ -56,7 +57,6 @@ const navMain = [
         title: "Notificaciones",
         url: "#",
         icon: BellRing,
-        isActive: true,
         items: [
             {
                 title: "Push",
@@ -156,6 +156,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <NavProjects projects={projects} />
             </SidebarContent>
             <SidebarFooter>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <div className="flex items-center justify-center p-2">
+                            <ThemeToggle />
+                        </div>
+                    </SidebarMenuItem>
+                </SidebarMenu>
                 {user ? (
                     <NavUser
                         user={{

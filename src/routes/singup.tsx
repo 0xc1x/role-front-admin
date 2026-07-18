@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
+import { useQueryClient } from '@tanstack/react-query'
 import * as z from 'zod'
 
 import { Button } from '@/components/ui/button'
@@ -17,12 +19,12 @@ import {
     FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { getToken } from '@/lib/api/client'
+import { getToken, clearAuth } from '@/lib/api/client'
 import { useRegister } from '@/lib/api/hooks'
 
 export const Route = createFileRoute('/singup')({
     beforeLoad: () => {
-        if (getToken()) {
+        if (typeof window !== 'undefined' && getToken()) {
             throw redirect({ to: '/home' })
         }
     },
@@ -50,7 +52,9 @@ const signupSchema = z.object({
 
 function RouteComponent() {
     const navigate = useNavigate()
+    const queryClient = useQueryClient()
     const registerMutation = useRegister()
+    const [roleError, setRoleError] = useState(false)
 
     const form = useForm({
         defaultValues: {
@@ -62,6 +66,7 @@ function RouteComponent() {
             onSubmit: signupSchema,
         },
         onSubmit: async ({ value }) => {
+            setRoleError(false)
             await registerMutation.mutateAsync(
                 {
                     email: value.email,
@@ -69,7 +74,13 @@ function RouteComponent() {
                     full_name: value.name,
                 },
                 {
-                    onSuccess: () => {
+                    onSuccess: (data) => {
+                        if (data.user.role !== 'admin') {
+                            clearAuth()
+                            queryClient.clear()
+                            setRoleError(true)
+                            return
+                        }
                         navigate({ to: '/home' })
                     },
                 },
@@ -173,11 +184,13 @@ function RouteComponent() {
                             />
                         </FieldGroup>
 
-                        {registerMutation.isError && (
+                        {(registerMutation.isError || roleError) && (
                             <p className="text-sm text-destructive text-center">
-                                {registerMutation.error instanceof Error
-                                    ? registerMutation.error.message
-                                    : 'Error al registrar'}
+                                {roleError
+                                    ? 'Solo administradores pueden acceder al panel'
+                                    : registerMutation.error instanceof Error
+                                      ? registerMutation.error.message
+                                      : 'Error al registrar'}
                             </p>
                         )}
 

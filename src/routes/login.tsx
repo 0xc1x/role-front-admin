@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useForm } from '@tanstack/react-form'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import * as z from 'zod'
 
 import { Button } from '@/components/ui/button'
@@ -17,12 +19,12 @@ import {
     FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { getToken } from '@/lib/api/client'
+import { getToken, clearAuth } from '@/lib/api/client'
 import { useLogin } from '@/lib/api/hooks'
 
 export const Route = createFileRoute('/login')({
     beforeLoad: () => {
-        if (getToken()) {
+        if (typeof window !== 'undefined' && getToken()) {
             throw redirect({ to: '/home' })
         }
     },
@@ -49,7 +51,9 @@ const loginSchema = z.object({
 
 function RouteComponent() {
     const navigate = useNavigate()
+    const queryClient = useQueryClient()
     const loginMutation = useLogin()
+    const [roleError, setRoleError] = useState(false)
 
     const form = useForm({
         defaultValues: {
@@ -60,8 +64,16 @@ function RouteComponent() {
             onSubmit: loginSchema,
         },
         onSubmit: async ({ value }) => {
+            setRoleError(false)
             await loginMutation.mutateAsync(value, {
-                onSuccess: () => {
+                onSuccess: (data) => {
+                    console.log('Login successful:', data)
+                    if (data.user.role !== 'admin') {
+                        clearAuth()
+                        queryClient.clear()
+                        setRoleError(true)
+                        return
+                    }
                     navigate({ to: '/home' })
                 },
             })
@@ -143,11 +155,13 @@ function RouteComponent() {
                             />
                         </FieldGroup>
 
-                        {loginMutation.isError && (
+                        {(loginMutation.isError || roleError) && (
                             <p className="text-sm text-destructive text-center">
-                                {loginMutation.error instanceof Error
-                                    ? loginMutation.error.message
-                                    : 'Error al iniciar sesión'}
+                                {roleError
+                                    ? 'Solo administradores pueden acceder al panel'
+                                    : loginMutation.error instanceof Error
+                                        ? loginMutation.error.message
+                                        : 'Error al iniciar sesión'}
                             </p>
                         )}
 
