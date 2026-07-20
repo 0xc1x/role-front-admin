@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useAuthUser } from '@/lib/api/hooks'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export const Route = createFileRoute('/_layout/home')({
   component: HomePage,
@@ -7,6 +8,10 @@ export const Route = createFileRoute('/_layout/home')({
     meta: [
       {
         title: 'Inicio | Role',
+      },
+      {
+        name: 'description',
+        content: 'Panel de inicio de Role - Resumen y gestión de tu plataforma',
       },
     ],
   }),
@@ -16,11 +21,25 @@ function HomePage() {
   const { data: user, isLoading } = useAuthUser()
 
   if (isLoading) {
-    return <p className="p-8 text-lg">Cargando...</p>
+    return (
+      <div className="w-full p-8 space-y-6">
+        <Skeleton className="h-10 w-72" />
+        <Skeleton className="h-6 w-56" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="rounded-lg border p-6 space-y-2">
+              <Skeleton className="h-6 w-16" />
+              <Skeleton className="h-8 w-12" />
+              <Skeleton className="h-4 w-32" />
+            </div>
+          ))}
+        </div>
+      </div>
+    )
   }
 
   return (
-    <div className="w-full p-8 space-y-6 bg-red-50 rounded-lg">
+    <div className="w-full p-8 space-y-6 rounded-lg">
       <h1 className="text-4xl font-bold">
         Bienvenido, {user?.full_name ?? user?.email ?? 'Admin'}
       </h1>

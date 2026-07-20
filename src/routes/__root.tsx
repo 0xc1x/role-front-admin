@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { HeadContent, Link, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { ThemeProvider } from 'next-themes'
@@ -21,6 +21,10 @@ export const Route = createRootRoute({
       {
         title: 'Role Admin',
       },
+      {
+        name: 'description',
+        content: 'Panel de administración Role - Gestiona tu plataforma',
+      },
     ],
     links: [
       {
@@ -34,6 +38,15 @@ export const Route = createRootRoute({
       },
     ],
   }),
+  notFoundComponent: () => (
+    <div className="flex flex-col items-center justify-center min-h-screen gap-4">
+      <h1 className="text-4xl font-bold">404</h1>
+      <p className="text-muted-foreground">Página no encontrada</p>
+      <Link to="/" className="text-primary hover:underline">
+        Volver al inicio
+      </Link>
+    </div>
+  ),
   shellComponent: RootDocument,
 })
 

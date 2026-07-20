@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/sidebar"
 import { NavUser } from "./nav-user";
 import { NavMain } from "./nav-main";
+import { Skeleton } from "@/components/ui/skeleton";
 import { NavProjects } from "./nav-proyects";
 import { Logo } from "@/components/logo";
 import { useAuthUser } from "@/lib/api/hooks";
@@ -134,11 +135,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                             size="lg"
                             className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground [&_svg]:size-[unset]"
                         >
-
                             <Logo variant="icon" size={40} />
-
-
-
                             <div className="grid flex-1 text-left text-sm leading-tight">
                                 <Logo
                                     variant="wordmark"
@@ -172,12 +169,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         }}
                     />
                 ) : (
-                    <NavUser
-                        user={{
-                            name: 'Cargando...',
-                            email: '',
-                        }}
-                    />
+                    <SidebarMenu>
+                        <SidebarMenuItem>
+                            <div className="flex items-center gap-3 px-3 py-2">
+                                <Skeleton className="h-8 w-8 rounded-lg" />
+                                <div className="grid flex-1 gap-1.5">
+                                    <Skeleton className="h-4 w-24" />
+                                    <Skeleton className="h-3 w-32" />
+                                </div>
+                                <Skeleton className="h-4 w-4" />
+                            </div>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
                 )}
             </SidebarFooter>
             <SidebarRail />

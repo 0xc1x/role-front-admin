@@ -7,6 +7,10 @@ export const Route = createFileRoute('/')({
       {
         title: 'Role - Panel de Administración',
       },
+      {
+        name: 'description',
+        content: 'Panel de administración Role - Gestiona usuarios, categorías y más',
+      },
     ],
   }),
 })

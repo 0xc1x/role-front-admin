@@ -1,9 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import type { OrderStatus } from '@0xc1x/role-commons'
+import type { CategoryListResponse, ListCategoriesQuery, OrderStatus } from '@0xc1x/role-commons'
 import type { ListOrdersQuery } from '@0xc1x/role-commons'
 import { offersApi } from './offers'
 import { ordersApi } from './orders'
 import { getMe, login, register, logout, type LoginRequest, type RegisterRequest } from './auth'
+import { categoriesApi } from './categories';
 
 export function useAuthUser() {
   return useQuery({
@@ -48,6 +49,13 @@ export function useLogout() {
   }
 }
 
+export function useCategoriesList(params?: ListCategoriesQuery) {
+  return useQuery({
+    queryKey: ['categories', params],
+    queryFn: () => categoriesApi.list(params),
+    staleTime: 30_000,
+  })
+}
 export function useOffersList(params?: { category?: string; business_id?: string; page?: number; limit?: number }) {
   return useQuery({
     queryKey: ['offers', params],

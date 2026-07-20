@@ -1,5 +1,14 @@
 # role-front-admin
-Welcome to your new TanStack Start app! 
+
+Admin SPA de **Role** (TanStack Start + Query + Form + Table).
+
+## Arquitectura e implementación
+
+La guía operativa para estandarizar el proyecto (capa API, features, TanStack best practices, fases de trabajo y contratos con `role-api` / `role-commons`) está en:
+
+**[IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md)**
+
+Cualquier agente o desarrollador que implemente mejoras estructurales debe seguir esa guía fase por fase.
 
 # Getting Started
 
