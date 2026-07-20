@@ -2,8 +2,8 @@ import type { CategoryDto } from "@0xc1x/role-commons";
 import type { ColumnDef, Row } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
 import { useState } from "react";
-import { DataTableColumnHeader } from "@/components/header-columns-datatable";
-import { ImageThumbnail } from "@/components/image-thumbail";
+import { DataTableColumnHeader } from "@/components/data-table/header-columns";
+import { ImageThumbnail } from "@/components/image-thumbnail";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -16,12 +16,14 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { UpdateCategoryDrawler } from "../components/update.category.drawler";
+import { useDeleteCategory } from "@/features/categories";
+import { CategoryUpdateDrawer } from "../components/category-update-drawer";
 
 function ActionCell({ row }: { row: Row<CategoryDto> }) {
 	const [editingCategory, setEditingCategory] = useState<CategoryDto | null>(
 		null,
 	);
+	const deleteMutation = useDeleteCategory();
 
 	return (
 		<>
@@ -47,15 +49,28 @@ function ActionCell({ row }: { row: Row<CategoryDto> }) {
 						<DropdownMenuItem onClick={() => setEditingCategory(row.original)}>
 							Actualizar Categoría
 						</DropdownMenuItem>
-						<DropdownMenuItem variant="destructive">
-							Eliminar categoría
+						<DropdownMenuItem
+							variant="destructive"
+							onClick={() => {
+								if (
+									window.confirm(
+										`¿Eliminar la categoría "${row.original.name}"?`,
+									)
+								) {
+									deleteMutation.mutate(row.original.id);
+								}
+							}}
+						>
+							{deleteMutation.isPending
+								? "Eliminando..."
+								: "Eliminar categoría"}
 						</DropdownMenuItem>
 					</DropdownMenuGroup>
 				</DropdownMenuContent>
 			</DropdownMenu>
 
 			{editingCategory && (
-				<UpdateCategoryDrawler
+				<CategoryUpdateDrawer
 					category={editingCategory}
 					isOpen={true}
 					onClose={() => setEditingCategory(null)}
@@ -66,27 +81,27 @@ function ActionCell({ row }: { row: Row<CategoryDto> }) {
 }
 
 export const columns: ColumnDef<CategoryDto>[] = [
-	{
-		id: "select",
-		header: ({ table }) => (
-			<Checkbox
-				checked={
-					table.getIsAllPageRowsSelected() || table.getIsSomePageRowsSelected()
-				}
-				onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-				aria-label="Select all"
-			/>
-		),
-		cell: ({ row }) => (
-			<Checkbox
-				checked={row.getIsSelected()}
-				onCheckedChange={(value) => row.toggleSelected(!!value)}
-				aria-label="Select row"
-			/>
-		),
-		enableSorting: false,
-		enableHiding: false,
-	},
+	// {
+	// 	id: "select",
+	// 	header: ({ table }) => (
+	// 		<Checkbox
+	// 			checked={
+	// 				table.getIsAllPageRowsSelected() || table.getIsSomePageRowsSelected()
+	// 			}
+	// 			onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+	// 			aria-label="Select all"
+	// 		/>
+	// 	),
+	// 	cell: ({ row }) => (
+	// 		<Checkbox
+	// 			checked={row.getIsSelected()}
+	// 			onCheckedChange={(value) => row.toggleSelected(!!value)}
+	// 			aria-label="Select row"
+	// 		/>
+	// 	),
+	// 	enableSorting: false,
+	// 	enableHiding: false,
+	// },
 	{
 		accessorKey: "image_url",
 		header: "Imagen",

@@ -9,16 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SingupRouteImport } from './routes/singup'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LayoutHomeRouteImport } from './routes/_layout.home'
 import { Route as LayoutCategoriasRouteImport } from './routes/_layout.categorias'
 
-const SingupRoute = SingupRouteImport.update({
-  id: '/singup',
-  path: '/singup',
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -49,14 +49,14 @@ const LayoutCategoriasRoute = LayoutCategoriasRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/singup': typeof SingupRoute
+  '/signup': typeof SignupRoute
   '/categorias': typeof LayoutCategoriasRoute
   '/home': typeof LayoutHomeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/singup': typeof SingupRoute
+  '/signup': typeof SignupRoute
   '/categorias': typeof LayoutCategoriasRoute
   '/home': typeof LayoutHomeRoute
 }
@@ -65,21 +65,21 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_layout': typeof LayoutRouteWithChildren
   '/login': typeof LoginRoute
-  '/singup': typeof SingupRoute
+  '/signup': typeof SignupRoute
   '/_layout/categorias': typeof LayoutCategoriasRoute
   '/_layout/home': typeof LayoutHomeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/singup' | '/categorias' | '/home'
+  fullPaths: '/' | '/login' | '/signup' | '/categorias' | '/home'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/singup' | '/categorias' | '/home'
+  to: '/' | '/login' | '/signup' | '/categorias' | '/home'
   id:
     | '__root__'
     | '/'
     | '/_layout'
     | '/login'
-    | '/singup'
+    | '/signup'
     | '/_layout/categorias'
     | '/_layout/home'
   fileRoutesById: FileRoutesById
@@ -88,16 +88,16 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LayoutRoute: typeof LayoutRouteWithChildren
   LoginRoute: typeof LoginRoute
-  SingupRoute: typeof SingupRoute
+  SignupRoute: typeof SignupRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/singup': {
-      id: '/singup'
-      path: '/singup'
-      fullPath: '/singup'
-      preLoaderRoute: typeof SingupRouteImport
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -155,7 +155,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LayoutRoute: LayoutRouteWithChildren,
   LoginRoute: LoginRoute,
-  SingupRoute: SingupRoute,
+  SignupRoute: SignupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

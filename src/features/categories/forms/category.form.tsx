@@ -1,5 +1,6 @@
 import type { CategoryDto } from "@0xc1x/role-commons";
 import { useForm } from "@tanstack/react-form";
+
 import EmojiPicker, { Theme } from "emoji-picker-react";
 import { useTheme } from "next-themes";
 import { ImageField } from "@/components/image-field";
@@ -11,6 +12,11 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
+import { ApiClientError } from "@/lib/api/errors";
+import {
+	useCreateCategory,
+	useUpdateCategory,
+} from "../queries/categories.queries";
 
 interface CategoryFormProps {
 	formId: string;
@@ -24,7 +30,8 @@ export function CategoryForm({
 	category,
 }: CategoryFormProps) {
 	const { resolvedTheme } = useTheme();
-
+	const createMutation = useCreateCategory();
+	const updateMutation = useUpdateCategory();
 	const form = useForm({
 		defaultValues: {
 			name: category?.name ?? "",
@@ -34,10 +41,33 @@ export function CategoryForm({
 			image: (category?.image_url ?? null) as File | string | null,
 		},
 		onSubmit: async ({ value }) => {
-			// Aquí manejarías la llamada a tu API o mutación.
-			if (onSuccess) onSuccess();
+			if (category) {
+				await updateMutation.mutateAsync({
+					id: category.id,
+					body: {
+						name: value.name,
+						description: value.description || null,
+						slug: value.slug || undefined,
+						emoji: value.emoji || null,
+						image_url: typeof value.image === "string" ? value.image : null,
+						active: true,
+					},
+				});
+			} else {
+				await createMutation.mutateAsync({
+					name: value.name,
+					description: value.description || null,
+					slug: value.slug || undefined,
+					emoji: value.emoji || null,
+					image_url: typeof value.image === "string" ? value.image : null,
+					active: true,
+				});
+			}
+			onSuccess?.();
 		},
 	});
+
+	const formError = createMutation.error ?? updateMutation.error;
 
 	return (
 		<form
@@ -49,7 +79,16 @@ export function CategoryForm({
 			}}
 			className="space-y-4"
 		>
-			{/* Campo: Nombre */}
+			{formError && (
+				<p className="text-sm text-destructive">
+					{formError instanceof ApiClientError
+						? formError.message
+						: formError instanceof Error
+							? formError.message
+							: "Error inesperado"}
+				</p>
+			)}
+
 			<form.Field
 				name="name"
 				children={(field) => {
@@ -74,7 +113,6 @@ export function CategoryForm({
 				}}
 			/>
 
-			{/* Campo: Descripción */}
 			<form.Field
 				name="description"
 				children={(field) => {
@@ -99,7 +137,6 @@ export function CategoryForm({
 				}}
 			/>
 
-			{/* Campo: Slug */}
 			<form.Field
 				name="slug"
 				children={(field) => {
@@ -124,7 +161,6 @@ export function CategoryForm({
 				}}
 			/>
 
-			{/* Campo: Selector de Emoji */}
 			<form.Field
 				name="emoji"
 				children={(field) => {
@@ -172,7 +208,6 @@ export function CategoryForm({
 				}}
 			/>
 
-			{/* Campo: Selector de Imagen */}
 			<form.Field
 				name="image"
 				children={(field) => (

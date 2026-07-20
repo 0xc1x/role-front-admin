@@ -11,18 +11,18 @@ import {
 } from "@/components/ui/drawer";
 import { CategoryForm } from "../forms/category.form";
 
-export interface CategoryProps {
-	/** Archivo actualmente seleccionado, o null si no hay ninguno. */
+export interface CategoryUpdateDrawerProps {
 	category: CategoryDto;
 	isOpen: boolean;
 	onClose: () => void;
 }
-export function UpdateCategoryDrawler({
+
+export function CategoryUpdateDrawer({
 	category,
 	isOpen,
 	onClose,
-}: CategoryProps) {
-	const FORM_ID = "create-category-drawer-form";
+}: CategoryUpdateDrawerProps) {
+	const FORM_ID = "update-category-drawer-form";
 
 	return (
 		<Drawer
@@ -38,7 +38,6 @@ export function UpdateCategoryDrawler({
 					</DrawerDescription>
 				</DrawerHeader>
 
-				{/* Zona del Formulario con scroll independiente controlado */}
 				<div className="p-4 space-y-4 overflow-y-auto max-h-[70vh]">
 					<CategoryForm
 						formId={FORM_ID}
@@ -48,13 +47,12 @@ export function UpdateCategoryDrawler({
 				</div>
 
 				<DrawerFooter>
-					{/* El botón ejecuta el submit vinculándose al id del formulario */}
 					<Button type="submit" form={FORM_ID}>
-						Actulizar
+						Actualizar
 					</Button>
 					<DrawerClose>
 						<Button variant="outline" className="w-full">
-							Cancel
+							Cancelar
 						</Button>
 					</DrawerClose>
 				</DrawerFooter>

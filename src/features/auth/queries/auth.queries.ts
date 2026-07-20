@@ -1,5 +1,6 @@
 import type { LoginRequest, RegisterRequest } from "@0xc1x/role-commons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { getToken } from "@/lib/api/client";
 import { logout as apiLogout, getMe, login, register } from "../api/auth.api";
 import { authKeys } from "./auth.keys";
@@ -39,11 +40,10 @@ export function useRegister() {
 
 export function useLogout() {
 	const queryClient = useQueryClient();
+	const navigate = useNavigate();
 	return () => {
 		apiLogout();
 		queryClient.clear();
-		if (typeof window !== "undefined") {
-			window.location.href = "/login";
-		}
+		navigate({ to: "/login" });
 	};
 }
