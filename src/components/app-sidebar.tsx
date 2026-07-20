@@ -30,7 +30,7 @@ import { NavMain } from "./nav-main";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NavProjects } from "./nav-proyects";
 import { Logo } from "@/components/logo";
-import { useAuthUser } from "@/lib/api/hooks";
+import { useAuthUser } from "@/features/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const navMain = [

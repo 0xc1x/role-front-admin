@@ -2,9 +2,11 @@ import { useEffect } from 'react'
 import { createFileRoute, Outlet, redirect, useNavigate } from '@tanstack/react-router'
 import Layout from '@/components/layout.tsx'
 import { getToken, clearAuth } from '@/lib/api/client'
-import { useAuthUser } from '@/lib/api/hooks'
+import { useAuthUser } from '@/features/auth'
 import { Skeleton } from '@/components/ui/skeleton'
-import { queryClient } from '@/router'
+import { getQueryClient } from '@/config/query-client'
+
+const queryClient = getQueryClient()
 
 export const Route = createFileRoute('/_layout')({
   beforeLoad: () => {

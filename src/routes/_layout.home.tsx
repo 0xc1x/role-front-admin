@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useAuthUser } from '@/lib/api/hooks'
+import { useAuthUser } from '@/features/auth'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export const Route = createFileRoute('/_layout/home')({

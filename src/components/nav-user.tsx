@@ -23,7 +23,7 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from "@/components/ui/sidebar"
-import { useLogout } from '@/lib/hooks/use-auth'
+import { useLogout } from '@/features/auth'
 
 function getInitials(name: string): string {
     return name
