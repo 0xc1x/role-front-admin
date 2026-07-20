@@ -1,24 +1,26 @@
-import type { CreateCategoryDto, ListCategoriesQuery, Category, PaginatedData, UpdateCategoryDto } from '@0xc1x/role-commons'
-import { api } from './client'
-
-
-export type PaginatedResponse<T> = PaginatedData<T>
+import type {
+	CategoryDto,
+	CategoryPaginatedData,
+	CreateCategoryDto,
+	ListCategoriesQuery,
+	UpdateCategoryDto,
+} from "@0xc1x/role-commons";
+import { api } from "./client";
+import { toSearchParams } from "./http";
 
 export const categoriesApi = {
-    create: (body: CreateCategoryDto) => {
-        api.post<Category>('/categories', body)
-    },
-    list: (query?: ListCategoriesQuery) => {
-        const params = new URLSearchParams()
-        if (query?.search) params.set('status', query.search)
-        if (query?.page) params.set('page', String(query.page))
-        if (query?.limit) params.set('limit', String(query.limit))
-        const qs = params.toString()
-        return api.get<PaginatedData<Category>>(
-            `/categories${qs ? `?${qs}` : ''}`,
-        )
-    },
-    update: (id: string, body: UpdateCategoryDto) => {
-        api.patch<Category>(`/categories/${id}`, body)
-    }
-}
+	list: (query?: ListCategoriesQuery) =>
+		api.get<CategoryPaginatedData>(
+			`/categories${toSearchParams(query as Record<string, string | number | boolean | undefined>)}`,
+		),
+
+	getById: (id: string) => api.get<CategoryDto>(`/categories/${id}`),
+
+	create: (body: CreateCategoryDto) =>
+		api.post<CategoryDto>("/categories", body),
+
+	update: (id: string, body: UpdateCategoryDto) =>
+		api.patch<CategoryDto>(`/categories/${id}`, body),
+
+	remove: (id: string) => api.delete<CategoryDto>(`/categories/${id}`),
+};
