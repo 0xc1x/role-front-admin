@@ -14,6 +14,9 @@ const config = defineConfig({
       usePolling: true,
     },
   },
+  optimizeDeps: {
+    include: ["@0xc1x/role-commons"],
+  },
   plugins: [
     devtools(),
     nitro({ rollupConfig: { external: [/^@sentry\//] } }),

@@ -6,7 +6,6 @@ import { DataTableColumnHeader } from "@/components/data-table/header-columns";
 import { ImageThumbnail } from "@/components/image-thumbnail";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -28,11 +27,16 @@ function ActionCell({ row }: { row: Row<CategoryDto> }) {
 	return (
 		<>
 			<DropdownMenu>
-				<DropdownMenuTrigger>
-					<Button variant="ghost" className="h-8 w-8 p-0">
-						<span className="sr-only">Abrir menú</span>
-						<MoreHorizontal className="h-4 w-4" />
-					</Button>
+				<DropdownMenuTrigger
+					render={
+						<Button
+							variant="ghost"
+							className="h-8 w-8 p-0"
+						/>
+					}
+				>
+					<span className="sr-only">Abrir menú</span>
+					<MoreHorizontal className="h-4 w-4" />
 				</DropdownMenuTrigger>
 
 				<DropdownMenuContent align="end">

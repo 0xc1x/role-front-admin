@@ -26,6 +26,7 @@ export function useCategoriesList(params?: ListCategoriesQuery) {
 export function useCreateCategory() {
 	const qc = useQueryClient();
 	return useMutation({
+		mutationKey: categoriesKeys.all,
 		mutationFn: (body: CreateCategoryDto) => categoriesApi.create(body),
 		onSuccess: () => {
 			void qc.invalidateQueries({ queryKey: categoriesKeys.lists() });
@@ -36,6 +37,7 @@ export function useCreateCategory() {
 export function useUpdateCategory() {
 	const qc = useQueryClient();
 	return useMutation({
+		mutationKey: categoriesKeys.all,
 		mutationFn: ({ id, body }: { id: string; body: UpdateCategoryDto }) =>
 			categoriesApi.update(id, body),
 		onSuccess: (data) => {
@@ -48,6 +50,7 @@ export function useUpdateCategory() {
 export function useDeleteCategory() {
 	const qc = useQueryClient();
 	return useMutation({
+		mutationKey: categoriesKeys.all,
 		mutationFn: (id: string) => categoriesApi.remove(id),
 		onSuccess: () => {
 			void qc.invalidateQueries({ queryKey: categoriesKeys.all });

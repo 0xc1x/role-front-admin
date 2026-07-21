@@ -1,5 +1,6 @@
-import type { CategoryDto } from "@0xc1x/role-commons";
+import { CreateCategorySchema, type CategoryDto } from "@0xc1x/role-commons";
 import { useForm } from "@tanstack/react-form";
+import { z } from "zod";
 
 import EmojiPicker, { Theme } from "emoji-picker-react";
 import { useTheme } from "next-themes";
@@ -17,6 +18,13 @@ import {
 	useCreateCategory,
 	useUpdateCategory,
 } from "../queries/categories.queries";
+
+const categoryFormSchema = CreateCategorySchema
+	.omit({ image_url: true, active: true })
+	.extend({
+		image: z.custom<File | string | null>(),
+	});
+type CategoryFormValues = z.input<typeof categoryFormSchema>;
 
 interface CategoryFormProps {
 	formId: string;
@@ -39,32 +47,27 @@ export function CategoryForm({
 			slug: category?.slug ?? "",
 			emoji: category?.emoji ?? "",
 			image: (category?.image_url ?? null) as File | string | null,
-		},
+		} as CategoryFormValues,
+		validators: { onSubmit: categoryFormSchema },
 		onSubmit: async ({ value }) => {
+			const payload = {
+				name: value.name,
+				// Convertimos los strings vacíos del form ("") a null/undefined para el API
+				description: value.description || null,
+				slug: value.slug || undefined,
+				emoji: value.emoji || null,
+				// Convertimos el estado local 'image' al 'image_url' que espera el DTO
+				image_url: typeof value.image === "string" ? value.image : null,
+				active: true,
+			};
+
 			if (category) {
-				await updateMutation.mutateAsync({
-					id: category.id,
-					body: {
-						name: value.name,
-						description: value.description || null,
-						slug: value.slug || undefined,
-						emoji: value.emoji || null,
-						image_url: typeof value.image === "string" ? value.image : null,
-						active: true,
-					},
-				});
+				await updateMutation.mutateAsync({ id: category.id, body: payload });
 			} else {
-				await createMutation.mutateAsync({
-					name: value.name,
-					description: value.description || null,
-					slug: value.slug || undefined,
-					emoji: value.emoji || null,
-					image_url: typeof value.image === "string" ? value.image : null,
-					active: true,
-				});
+				await createMutation.mutateAsync(payload);
 			}
 			onSuccess?.();
-		},
+		}
 	});
 
 	const formError = createMutation.error ?? updateMutation.error;

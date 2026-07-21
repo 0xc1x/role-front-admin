@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useIsMutating } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import {
 	Drawer,
@@ -10,12 +11,15 @@ import {
 	DrawerTitle,
 	DrawerTrigger,
 } from "@/components/ui/drawer";
+import { categoriesKeys } from "@/features/categories";
 import { CategoryForm } from "../forms/category.form";
+import { Spinner } from "@/components/ui/spinner";
 
 export function CategoryCreateDrawer() {
 	const [isOpen, setIsOpen] = useState(false);
 	const [resetKey, setResetKey] = useState(0);
 	const FORM_ID = "create-category-drawer-form";
+	const isMutating = useIsMutating({ mutationKey: categoriesKeys.all }) > 0;
 
 	return (
 		<Drawer
@@ -47,8 +51,12 @@ export function CategoryCreateDrawer() {
 				</div>
 
 				<DrawerFooter>
-					<Button type="submit" form={FORM_ID}>
-						Crear
+					<Button type="submit" form={FORM_ID} disabled={isMutating}>
+						{isMutating
+							? <>
+								<Spinner /> Creando categoria
+							</>
+							: "Crear Categoria"}
 					</Button>
 					<DrawerClose>
 						<Button variant="outline" className="w-full">

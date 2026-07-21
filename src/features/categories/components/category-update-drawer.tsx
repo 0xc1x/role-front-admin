@@ -1,4 +1,5 @@
 import type { CategoryDto } from "@0xc1x/role-commons";
+import { useIsMutating } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import {
 	Drawer,
@@ -9,7 +10,9 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from "@/components/ui/drawer";
+import { categoriesKeys } from "@/features/categories";
 import { CategoryForm } from "../forms/category.form";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface CategoryUpdateDrawerProps {
 	category: CategoryDto;
@@ -23,6 +26,7 @@ export function CategoryUpdateDrawer({
 	onClose,
 }: CategoryUpdateDrawerProps) {
 	const FORM_ID = "update-category-drawer-form";
+	const isMutating = useIsMutating({ mutationKey: categoriesKeys.all }) > 0;
 
 	return (
 		<Drawer
@@ -47,8 +51,12 @@ export function CategoryUpdateDrawer({
 				</div>
 
 				<DrawerFooter>
-					<Button type="submit" form={FORM_ID}>
-						Actualizar
+					<Button type="submit" form={FORM_ID} disabled={isMutating}>
+						{isMutating
+							? <>
+								<Spinner /> Actualziando categoria
+							</>
+							: "Actualizar Categoria"}
 					</Button>
 					<DrawerClose>
 						<Button variant="outline" className="w-full">
