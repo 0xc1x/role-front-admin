@@ -1,10 +1,10 @@
-import { CreateCategorySchema, type CategoryDto } from "@0xc1x/role-commons";
+import { type CategoryDto, CreateCategorySchema } from "@0xc1x/role-commons";
 import { useForm } from "@tanstack/react-form";
-import { z } from "zod";
-
 import EmojiPicker, { Theme } from "emoji-picker-react";
 import { useTheme } from "next-themes";
+import { z } from "zod";
 import { ImageField } from "@/components/image-field";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -13,17 +13,19 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
+import { Switch } from "@/components/ui/switch";
 import { ApiClientError } from "@/lib/api/errors";
 import {
 	useCreateCategory,
 	useUpdateCategory,
+	useUploadImage,
 } from "../queries/categories.queries";
 
-const categoryFormSchema = CreateCategorySchema
-	.omit({ image_url: true, active: true })
-	.extend({
-		image: z.custom<File | string | null>(),
-	});
+const categoryFormSchema = CreateCategorySchema.omit({
+	image_url: true,
+}).extend({
+	image: z.custom<File | string | null>(),
+});
 type CategoryFormValues = z.input<typeof categoryFormSchema>;
 
 interface CategoryFormProps {
@@ -40,25 +42,34 @@ export function CategoryForm({
 	const { resolvedTheme } = useTheme();
 	const createMutation = useCreateCategory();
 	const updateMutation = useUpdateCategory();
+	const uploadMutation = useUploadImage();
 	const form = useForm({
 		defaultValues: {
 			name: category?.name ?? "",
 			description: category?.description ?? "",
 			slug: category?.slug ?? "",
 			emoji: category?.emoji ?? "",
+			active: category?.active ?? true,
 			image: (category?.image_url ?? null) as File | string | null,
 		} as CategoryFormValues,
 		validators: { onSubmit: categoryFormSchema },
 		onSubmit: async ({ value }) => {
+			let imageUrl: string | null = null;
+
+			if (value.image instanceof File) {
+				const { url } = await uploadMutation.mutateAsync(value.image);
+				imageUrl = url;
+			} else if (typeof value.image === "string") {
+				imageUrl = value.image;
+			}
+
 			const payload = {
 				name: value.name,
-				// Convertimos los strings vacíos del form ("") a null/undefined para el API
 				description: value.description || null,
 				slug: value.slug || undefined,
 				emoji: value.emoji || null,
-				// Convertimos el estado local 'image' al 'image_url' que espera el DTO
-				image_url: typeof value.image === "string" ? value.image : null,
-				active: true,
+				image_url: imageUrl,
+				active: value.active ?? true,
 			};
 
 			if (category) {
@@ -67,10 +78,11 @@ export function CategoryForm({
 				await createMutation.mutateAsync(payload);
 			}
 			onSuccess?.();
-		}
+		},
 	});
 
-	const formError = createMutation.error ?? updateMutation.error;
+	const formError =
+		createMutation.error ?? updateMutation.error ?? uploadMutation.error;
 
 	return (
 		<form
@@ -223,6 +235,36 @@ export function CategoryForm({
 					/>
 				)}
 			/>
+
+			{category && (
+				<form.Field
+					name="active"
+					children={(field) => {
+						const isActive = field.state.value;
+						return (
+							<Field>
+								<FieldLabel>Estado</FieldLabel>
+								<div className="flex items-center gap-3">
+									<Switch
+										checked={isActive}
+										onCheckedChange={(checked) =>
+											field.handleChange(checked)
+										}
+										className="data-checked:border-emerald-500 data-checked:bg-emerald-500 data-unchecked:border-red-500 data-unchecked:bg-red-500 dark:data-unchecked:border-red-600 dark:data-unchecked:bg-red-600"
+
+									/>
+									<Badge
+										variant={isActive ? "default" : "destructive"}
+										className={isActive ? "bg-green-500/10 text-green-600" : ""}
+									>
+										{isActive ? "Activo" : "Inactivo"}
+									</Badge>
+								</div>
+							</Field>
+						);
+					}}
+				/>
+			)}
 		</form>
 	);
 }

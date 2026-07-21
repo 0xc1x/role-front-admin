@@ -14,6 +14,7 @@ import {
 import { categoriesKeys } from "@/features/categories";
 import { CategoryForm } from "../forms/category.form";
 import { Spinner } from "@/components/ui/spinner";
+import { Plus } from "lucide-react";
 
 export function CategoryCreateDrawer() {
 	const [isOpen, setIsOpen] = useState(false);
@@ -31,6 +32,7 @@ export function CategoryCreateDrawer() {
 			swipeDirection="right"
 		>
 			<DrawerTrigger render={<Button variant="ghost" className="shadow-sm" />}>
+				<Plus />
 				Crear Categoría
 			</DrawerTrigger>
 

@@ -33,7 +33,7 @@ export function DataTableViewOptions<TData>({
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-[150px]">
 				<DropdownMenuGroup>
-					<DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+					<DropdownMenuLabel>Alternar columnas</DropdownMenuLabel>
 					<DropdownMenuSeparator />
 					{table
 						.getAllColumns()

@@ -47,6 +47,12 @@ export function useUpdateCategory() {
 	});
 }
 
+export function useUploadImage() {
+	return useMutation({
+		mutationFn: (file: File) => categoriesApi.uploadImage(file),
+	});
+}
+
 export function useDeleteCategory() {
 	const qc = useQueryClient();
 	return useMutation({

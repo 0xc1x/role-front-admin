@@ -19,7 +19,7 @@ function formatFileSize(bytes: number) {
 	return `${parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`;
 }
 
-function usePreviewUrl(file: File | string | null) {
+export function usePreviewUrl(file: File | string | null) {
 	const isFile = file instanceof File;
 	const url = useMemo(() => {
 		if (!file) return null;

@@ -1,127 +1,16 @@
+import type { ColumnDef } from "@tanstack/react-table";
 import type { CategoryDto } from "@0xc1x/role-commons";
-import type { ColumnDef, Row } from "@tanstack/react-table";
-import { MoreHorizontal } from "lucide-react";
-import { useState } from "react";
 import { DataTableColumnHeader } from "@/components/data-table/header-columns";
-import { ImageThumbnail } from "@/components/image-thumbnail";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuGroup,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useDeleteCategory } from "@/features/categories";
-import { CategoryUpdateDrawer } from "../components/category-update-drawer";
-
-function ActionCell({ row }: { row: Row<CategoryDto> }) {
-	const [editingCategory, setEditingCategory] = useState<CategoryDto | null>(
-		null,
-	);
-	const deleteMutation = useDeleteCategory();
-
-	return (
-		<>
-			<DropdownMenu>
-				<DropdownMenuTrigger
-					render={
-						<Button
-							variant="ghost"
-							className="h-8 w-8 p-0"
-						/>
-					}
-				>
-					<span className="sr-only">Abrir menú</span>
-					<MoreHorizontal className="h-4 w-4" />
-				</DropdownMenuTrigger>
-
-				<DropdownMenuContent align="end">
-					<DropdownMenuGroup>
-						<DropdownMenuLabel>Acciones</DropdownMenuLabel>
-						<DropdownMenuItem
-							onClick={() => navigator.clipboard.writeText(row.original.id)}
-						>
-							Copiar ID
-						</DropdownMenuItem>
-					</DropdownMenuGroup>
-					<DropdownMenuSeparator />
-					<DropdownMenuGroup>
-						<DropdownMenuItem onClick={() => setEditingCategory(row.original)}>
-							Actualizar Categoría
-						</DropdownMenuItem>
-						<DropdownMenuItem
-							variant="destructive"
-							onClick={() => {
-								if (
-									window.confirm(
-										`¿Eliminar la categoría "${row.original.name}"?`,
-									)
-								) {
-									deleteMutation.mutate(row.original.id);
-								}
-							}}
-						>
-							{deleteMutation.isPending
-								? "Eliminando..."
-								: "Eliminar categoría"}
-						</DropdownMenuItem>
-					</DropdownMenuGroup>
-				</DropdownMenuContent>
-			</DropdownMenu>
-
-			{editingCategory && (
-				<CategoryUpdateDrawer
-					category={editingCategory}
-					isOpen={true}
-					onClose={() => setEditingCategory(null)}
-				/>
-			)}
-		</>
-	);
-}
+import { ActiveCell } from "./cells/active-cell";
+import { ImageCell } from "./cells/image-cell";
+import { ActionCell } from "./cells/action-cell";
 
 export const columns: ColumnDef<CategoryDto>[] = [
-	// {
-	// 	id: "select",
-	// 	header: ({ table }) => (
-	// 		<Checkbox
-	// 			checked={
-	// 				table.getIsAllPageRowsSelected() || table.getIsSomePageRowsSelected()
-	// 			}
-	// 			onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-	// 			aria-label="Select all"
-	// 		/>
-	// 	),
-	// 	cell: ({ row }) => (
-	// 		<Checkbox
-	// 			checked={row.getIsSelected()}
-	// 			onCheckedChange={(value) => row.toggleSelected(!!value)}
-	// 			aria-label="Select row"
-	// 		/>
-	// 	),
-	// 	enableSorting: false,
-	// 	enableHiding: false,
-	// },
 	{
 		accessorKey: "image_url",
 		header: "Imagen",
 		enableSorting: false,
-		cell: ({ row }) => {
-			const imageUrl = row.getValue("image_url") as string | null;
-			const name = row.original.name;
-
-			if (!imageUrl) {
-				return (
-					<span className="text-muted-foreground text-xs">Sin imagen</span>
-				);
-			}
-
-			return <ImageThumbnail src={imageUrl} alt={name} />;
-		},
+		cell: ({ row }) => <ImageCell row={row} />,
 	},
 	{
 		accessorKey: "name",
@@ -163,17 +52,11 @@ export const columns: ColumnDef<CategoryDto>[] = [
 	{
 		accessorKey: "active",
 		header: "Estado",
-		cell: ({ row }) => {
-			const isActive = row.getValue("active") as boolean;
-			return (
-				<Badge variant={isActive ? "default" : "destructive"}>
-					{isActive ? "Activo" : "Inactivo"}
-				</Badge>
-			);
-		},
+		cell: ({ row }) => <ActiveCell row={row} />,
 	},
 	{
 		id: "actions",
+		header: "Acciones",
 		enableHiding: false,
 		cell: ({ row }) => <ActionCell row={row} />,
 	},

@@ -1,4 +1,3 @@
-import { TanStackDevtools } from "@tanstack/react-devtools";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
 	createRootRoute,
@@ -6,7 +5,7 @@ import {
 	Link,
 	Scripts,
 } from "@tanstack/react-router";
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ThemeProvider } from "next-themes";
 import { getQueryClient } from "@/config/query-client";
 import appCss from "../styles.css?url";
@@ -57,6 +56,44 @@ export const Route = createRootRoute({
 	shellComponent: RootDocument,
 });
 
+const TanStackDevtools = lazy(() =>
+	import("@tanstack/react-devtools").then((m) => ({
+		default: m.TanStackDevtools,
+	})),
+);
+
+const TanStackRouterDevtoolsPanel = lazy(() =>
+	import("@tanstack/react-router-devtools").then((m) => ({
+		default: m.TanStackRouterDevtoolsPanel,
+	})),
+);
+
+function Devtools() {
+	const [mounted, setMounted] = useState(false);
+
+	useEffect(() => {
+		setMounted(true);
+	}, []);
+
+	if (!mounted) return null;
+
+	return (
+		<Suspense fallback={null}>
+			<TanStackDevtools
+				config={{
+					position: "bottom-right",
+				}}
+				plugins={[
+					{
+						name: "Tanstack Router",
+						render: <TanStackRouterDevtoolsPanel />,
+					},
+				]}
+			/>
+		</Suspense>
+	);
+}
+
 function RootDocument({ children }: { children: React.ReactNode }) {
 	return (
 		<html lang="es" suppressHydrationWarning>
@@ -74,17 +111,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 						<TooltipProvider>{children}</TooltipProvider>
 					</QueryClientProvider>
 				</ThemeProvider>
-				<TanStackDevtools
-					config={{
-						position: "bottom-right",
-					}}
-					plugins={[
-						{
-							name: "Tanstack Router",
-							render: <TanStackRouterDevtoolsPanel />,
-						},
-					]}
-				/>
+				<Devtools />
 				<Scripts />
 			</body>
 		</html>

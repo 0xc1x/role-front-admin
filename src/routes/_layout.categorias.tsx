@@ -4,164 +4,162 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getQueryClient } from "@/config/query-client";
-import {
-	categoriesListOptions,
-	useCategoriesList,
-} from "@/features/categories";
+import { useCategoriesList } from "@/features/categories";
 import { CategoryCreateDrawer } from "@/features/categories/components/category-create-drawer";
 import { columns } from "@/features/categories/tables/categories.columns";
 import { DataTable } from "@/features/categories/tables/categories.table";
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
+import { Search } from "lucide-react";
 
 const categoriesSearchSchema = z.object({
-	page: z.coerce.number().int().positive().optional().default(1),
-	limit: z.coerce.number().int().min(1).max(100).optional().default(20),
-	search: z.string().optional(),
-	active: z
-		.union([z.boolean(), z.enum(["true", "false"])])
-		.optional()
-		.transform((v) => {
-			if (v === undefined) return undefined;
-			if (typeof v === "boolean") return v;
-			return v === "true";
-		}),
+  page: z.coerce.number().int().positive().optional().default(1),
+  limit: z.coerce.number().int().min(1).max(100).optional().default(20),
+  search: z.string().optional(),
+  active: z
+    .union([z.boolean(), z.enum(["true", "false"])])
+    .optional()
+    .transform((v) => {
+      if (v === undefined) return undefined;
+      if (typeof v === "boolean") return v;
+      return v === "true";
+    }),
 });
 
 export const Route = createFileRoute("/_layout/categorias")({
-	validateSearch: (raw) => categoriesSearchSchema.parse(raw),
-	loaderDeps: ({ search }) => ({ search }),
-	loader: async ({ deps: { search } }) => {
-		await getQueryClient().ensureQueryData(categoriesListOptions(search));
-	},
-	component: RouteComponent,
-	head: () => ({
-		meta: [
-			{
-				title: "Categorías | Role",
-			},
-			{
-				name: "description",
-				content:
-					"Gestiona las categorías de tu plataforma desde el panel de administración Role",
-			},
-		],
-	}),
+  validateSearch: (raw) => categoriesSearchSchema.parse(raw),
+  component: RouteComponent,
+  head: () => ({
+    meta: [
+      {
+        title: "Categorías | Role",
+      },
+      {
+        name: "description",
+        content:
+          "Gestiona las categorías de tu plataforma desde el panel de administración Role",
+      },
+    ],
+  }),
 });
 
 function RouteComponent() {
-	const search = Route.useSearch();
-	const navigate = Route.useNavigate();
-	const { data, isLoading, isError, error } = useCategoriesList(search);
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const { data, isLoading, isError, error } = useCategoriesList(search);
 
-	const [searchInput, setSearchInput] = useState(search.search ?? "");
+  const [searchInput, setSearchInput] = useState(search.search ?? "");
 
-	useEffect(() => {
-		setSearchInput(search.search ?? "");
-	}, [search.search]);
+  useEffect(() => {
+    setSearchInput(search.search ?? "");
+  }, [search.search]);
 
-	useEffect(() => {
-		const timer = setTimeout(() => {
-			if (searchInput !== (search.search ?? "")) {
-				navigate({
-					search: {
-						page: 1,
-						limit: search.limit,
-						search: searchInput || undefined,
-						active: search.active,
-					},
-				});
-			}
-		}, 300);
-		return () => clearTimeout(timer);
-	}, [searchInput, search.search, search.limit, search.active, navigate]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchInput !== (search.search ?? "")) {
+        navigate({
+          search: {
+            page: 1,
+            limit: search.limit,
+            search: searchInput || undefined,
+            active: search.active,
+          },
+        });
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput, search.search, search.limit, search.active, navigate]);
 
-	if (isLoading) {
-		return (
-			<div className="px-6 py-4 space-y-4">
-				<div className="flex items-center justify-between">
-					<Skeleton className="h-8 w-48" />
-					<Skeleton className="h-10 w-32" />
-				</div>
-				<Skeleton className="h-6 w-24" />
-				<div className="space-y-2">
-					{Array.from({ length: 5 }).map((_, i) => (
-						<Skeleton key={i} className="h-12 w-full" />
-					))}
-				</div>
-			</div>
-		);
-	}
+  if (isLoading) {
+    return (
+      <div className="px-6 py-4 space-y-4">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-10 w-32" />
+        </div>
+        <Skeleton className="h-6 w-24" />
+        <div className="space-y-2">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-12 w-full" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
-	if (isError) {
-		return (
-			<div className="px-6 py-4">
-				<div className="flex flex-col items-center gap-4">
-					<p className="text-destructive">
-						{error instanceof Error
-							? error.message
-							: "Error al cargar categorías"}
-					</p>
-					<Button
-						variant="outline"
-						onClick={() =>
-							navigate({
-								search: { page: 1, limit: 20, active: undefined },
-							})
-						}
-					>
-						Reintentar
-					</Button>
-				</div>
-			</div>
-		);
-	}
+  if (isError) {
+    return (
+      <div className="px-6 py-4">
+        <div className="flex flex-col items-center gap-4">
+          <p className="text-destructive">
+            {error instanceof Error
+              ? error.message
+              : "Error al cargar categorías"}
+          </p>
+          <Button
+            variant="outline"
+            onClick={() =>
+              navigate({
+                search: { page: 1, limit: 20, active: undefined },
+              })
+            }
+          >
+            Reintentar
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
-	const categories = data?.data ?? [];
-	const meta = data?.meta;
+  const categories = data?.data ?? [];
+  const meta = data?.meta;
 
-	return (
-		<div className="px-6 py-4">
-			<div className="flex items-center justify-between">
-				<header className="flex items-center">
-					<h1 className="font-bold text-xl">Panel de Categorías</h1>
-				</header>
-				<div className="flex items-center gap-4">
-					<Input
-						placeholder="Buscar categorías..."
-						value={searchInput}
-						onChange={(e) => setSearchInput(e.target.value)}
-						className="max-w-sm"
-					/>
-					<CategoryCreateDrawer />
-				</div>
-			</div>
-			<div className="mt-4">
-				<DataTable
-					columns={columns}
-					data={categories}
-					meta={meta}
-					onPageChange={(page) =>
-						navigate({
-							search: {
-								page,
-								limit: search.limit,
-								search: search.search,
-								active: search.active,
-							},
-						})
-					}
-					onLimitChange={(limit) =>
-						navigate({
-							search: {
-								page: 1,
-								limit,
-								search: search.search,
-								active: search.active,
-							},
-						})
-					}
-				/>
-			</div>
-		</div>
-	);
+  return (
+    <div className="px-6 py-4">
+      <div className="flex items-center justify-between">
+        <header className="flex items-center">
+          <h1 className="font-bold text-xl">Panel de Categorías</h1>
+        </header>
+        <div className="flex items-center gap-4">
+          <InputGroup className="max-w-sm">
+            <InputGroupAddon align="inline-start">
+              <Search className="size-4 text-muted-foreground" />
+            </InputGroupAddon>
+            <InputGroupInput
+              placeholder="Buscar categorías..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+          </InputGroup>
+          <CategoryCreateDrawer />
+        </div>
+      </div>
+      <div className="mt-4">
+        <DataTable
+          columns={columns}
+          data={categories}
+          meta={meta}
+          onPageChange={(page) =>
+            navigate({
+              search: {
+                page,
+                limit: search.limit,
+                search: search.search,
+                active: search.active,
+              },
+            })
+          }
+          onLimitChange={(limit) =>
+            navigate({
+              search: {
+                page: 1,
+                limit,
+                search: search.search,
+                active: search.active,
+              },
+            })
+          }
+        />
+      </div>
+    </div>
+  );
 }
