@@ -6,7 +6,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SidebarMenuButton } from "./ui/sidebar";
+import { SidebarMenuButton } from "@/components/ui/sidebar";
 
 export function ThemeToggle() {
 	const { setTheme } = useTheme();

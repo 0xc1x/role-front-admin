@@ -29,7 +29,7 @@ export function DataTablePagination({
 	const page = meta?.page ?? 1;
 	const totalPages = meta?.total_pages ?? 0;
 	const total = meta?.total ?? 0;
-	const limit = meta?.limit ?? 20;
+	const limit = meta?.limit ?? 10;
 
 	return (
 		<div className="flex items-center justify-between pt-2">

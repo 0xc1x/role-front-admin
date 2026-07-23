@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 import { Loader2, Pencil, UploadCloud, X } from "lucide-react";
-import { usePreviewUrl } from "@/components/image-field";
+import { usePreviewUrl } from "@/components/media/image-field";
 import { Button } from "@/components/ui/button";
 import {
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { ImageThumbnail } from "@/components/image-thumbnail"; // ajusta a tu ruta real
+import { ImageThumbnail } from "@/components/media/image-thumbnail";
 import type { CategoryDto } from "@0xc1x/role-commons";
 import type { Row } from "@tanstack/react-table";
 import { useUpdateCategory, useUploadImage } from "../../queries/categories.queries";

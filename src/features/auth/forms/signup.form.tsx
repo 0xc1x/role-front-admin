@@ -20,19 +20,18 @@ import {
 } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner"
 import { Input } from "@/components/ui/input";
-import { useRegister } from "@/features/auth";
-import { clearAuth } from "@/lib/api/client"; // Nota: Si es persistente, luego muévelo a features/auth/utils
+import { clearAuth, useRegister } from "@/features/auth";
 
 const signupSchema = z.object({
     name: z
         .string()
-        .min(1, "Name is required")
-        .min(2, "Name must be at least 2 characters"),
-    email: z.string().min(1, "Email is required").email("Invalid email address"),
+        .min(1, "El nombre es obligatorio")
+        .min(2, "El nombre debe tener al menos 2 caracteres"),
+    email: z.string().min(1, "El email es obligatorio").email("Email inválido"),
     password: z
         .string()
-        .min(1, "Password is required")
-        .min(8, "Password must be at least 8 characters"),
+        .min(1, "La contraseña es obligatoria")
+        .min(8, "La contraseña debe tener al menos 8 caracteres"),
 });
 
 export function SignupForm() {

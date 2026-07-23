@@ -1,6 +1,6 @@
 import type * as React from "react";
-import { Logo } from "@/components/logo";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { Logo } from "@/components/layout/logo";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import {
 	Sidebar,
 	SidebarContent,

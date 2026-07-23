@@ -2,13 +2,19 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCategoriesList } from "@/features/categories";
-import { CategoryCreateDrawer } from "@/features/categories/components/category-create-drawer";
-import { columns } from "@/features/categories/tables/categories.columns";
-import { DataTable } from "@/features/categories/tables/categories.table";
-import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
+import {
+  categoriesColumns,
+  categoriesListOptions,
+  useCategoriesList,
+  CategoryCreateDrawer,
+} from "@/features/categories";
+import { DataTable } from "@/components/data-table/data-table";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Search } from "lucide-react";
 
 const categoriesSearchSchema = z.object({
@@ -27,6 +33,9 @@ const categoriesSearchSchema = z.object({
 
 export const Route = createFileRoute("/_layout/categorias")({
   validateSearch: (raw) => categoriesSearchSchema.parse(raw),
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, deps }) =>
+    context.queryClient.ensureQueryData(categoriesListOptions(deps)),
   component: RouteComponent,
   head: () => ({
     meta: [
@@ -99,7 +108,7 @@ function RouteComponent() {
             variant="outline"
             onClick={() =>
               navigate({
-                search: { page: 1, limit: 20, active: undefined },
+                search: { page: 1, limit: 10, active: undefined },
               })
             }
           >
@@ -135,7 +144,7 @@ function RouteComponent() {
       </div>
       <div className="mt-4">
         <DataTable
-          columns={columns}
+          columns={categoriesColumns}
           data={categories}
           meta={meta}
           onPageChange={(page) =>

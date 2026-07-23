@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LoginForm } from "@/features/auth/forms/login.form.tsx";
-import { redirectIfAuthenticated } from "@/features/auth/utils/guards";
+import { LoginForm, redirectIfAuthenticated } from "@/features/auth";
 export const Route = createFileRoute("/login")({
 	beforeLoad: redirectIfAuthenticated,
 	component: LoginPage,

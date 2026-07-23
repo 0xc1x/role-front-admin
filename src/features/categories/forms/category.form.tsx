@@ -3,7 +3,7 @@ import { useForm } from "@tanstack/react-form";
 import EmojiPicker, { Theme } from "emoji-picker-react";
 import { useTheme } from "next-themes";
 import { z } from "zod";
-import { ImageField } from "@/components/image-field";
+import { ImageField } from "@/components/media/image-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";

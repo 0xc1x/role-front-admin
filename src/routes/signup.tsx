@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SignupForm } from "@/features/auth/forms/signup.form";
-import { redirectIfAuthenticated } from "@/features/auth/utils/guards";
+import { SignupForm, redirectIfAuthenticated } from "@/features/auth";
 
 export const Route = createFileRoute("/signup")({
 	beforeLoad: redirectIfAuthenticated,

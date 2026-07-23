@@ -19,15 +19,14 @@ import {
 	FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useLogin } from "@/features/auth";
-import { clearAuth } from "@/lib/api/client"; // Nota: Si es persistente, luego muévelo a features/auth/utils
+import { clearAuth, useLogin } from "@/features/auth";
 
 const loginSchema = z.object({
-	email: z.string().min(1, "Email is required").email("Email is invalid"),
+	email: z.string().min(1, "El email es obligatorio").email("Email inválido"),
 	password: z
 		.string()
-		.min(1, "Password is required")
-		.min(8, "Password must be at least 8 characters"),
+		.min(1, "La contraseña es obligatoria")
+		.min(8, "La contraseña debe tener al menos 8 caracteres"),
 });
 
 export function LoginForm() {

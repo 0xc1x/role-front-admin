@@ -5,27 +5,23 @@ import {
 	useNavigate,
 } from "@tanstack/react-router";
 import { useEffect } from "react";
-import Layout from "@/components/layout/layout.tsx";
+import Layout from "@/components/layout/layout";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getQueryClient } from "@/config/query-client";
-import { useAuthUser } from "@/features/auth";
-import { clearAuth, getToken } from "@/lib/api/client";
-
-const queryClient = getQueryClient();
+import { authKeys, clearAuth, getToken, useAuthUser } from "@/features/auth";
 
 export const Route = createFileRoute("/_layout")({
-	beforeLoad: () => {
+	beforeLoad: ({ context }) => {
 		if (typeof window === "undefined") return;
 		const token = getToken();
 		if (!token) {
 			throw redirect({ to: "/login" });
 		}
-		const user = queryClient.getQueryData(["auth", "me"]) as
+		const user = context.queryClient.getQueryData(authKeys.me()) as
 			| { role?: string }
 			| undefined;
 		if (user && user.role !== "admin") {
 			clearAuth();
-			queryClient.clear();
+			context.queryClient.clear();
 			throw redirect({ to: "/login" });
 		}
 	},
@@ -45,13 +41,11 @@ function RouteComponent() {
 	useEffect(() => {
 		if (isError) {
 			clearAuth();
-			queryClient.clear();
 			navigate({ to: "/login" });
 			return;
 		}
 		if (!isLoading && user && user.role !== "admin") {
 			clearAuth();
-			queryClient.clear();
 			navigate({ to: "/login" });
 		}
 	}, [user, isLoading, isError, navigate]);

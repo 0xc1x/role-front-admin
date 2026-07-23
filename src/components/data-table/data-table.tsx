@@ -1,18 +1,14 @@
 import type { PaginationMeta } from "@0xc1x/role-commons";
 import {
 	type ColumnDef,
-	type ColumnFiltersState,
 	flexRender,
 	getCoreRowModel,
-	getFilteredRowModel,
-	getSortedRowModel,
-	type SortingState,
-	useReactTable,
 	type VisibilityState,
+	useReactTable,
 } from "@tanstack/react-table";
 import * as React from "react";
 import { DataTablePagination } from "@/components/data-table/pagination";
-import { DataTableViewOptions } from "@/components/data-table/toggle-visibility-columns";
+import { DataTableViewOptions } from "@/components/data-table/view-options";
 import {
 	Table,
 	TableBody,
@@ -37,10 +33,6 @@ export function DataTable<TData, TValue>({
 	onPageChange,
 	onLimitChange,
 }: DataTableProps<TData, TValue>) {
-	const [sorting, setSorting] = React.useState<SortingState>([]);
-	const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-		[],
-	);
 	const [columnVisibility, setColumnVisibility] =
 		React.useState<VisibilityState>({});
 	const [rowSelection, setRowSelection] = React.useState({});
@@ -49,15 +41,9 @@ export function DataTable<TData, TValue>({
 		data,
 		columns,
 		getCoreRowModel: getCoreRowModel(),
-		onSortingChange: setSorting,
-		getSortedRowModel: getSortedRowModel(),
-		onColumnFiltersChange: setColumnFilters,
-		getFilteredRowModel: getFilteredRowModel(),
 		onColumnVisibilityChange: setColumnVisibility,
 		onRowSelectionChange: setRowSelection,
 		state: {
-			sorting,
-			columnFilters,
 			columnVisibility,
 			rowSelection,
 		},
@@ -113,7 +99,7 @@ export function DataTable<TData, TValue>({
 									colSpan={columns.length}
 									className="h-24 text-center"
 								>
-									No hay categorías
+									No hay datos
 								</TableCell>
 							</TableRow>
 						)}

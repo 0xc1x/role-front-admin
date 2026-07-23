@@ -4,9 +4,9 @@ Admin SPA de **Role** — panel de administración construido con TanStack Start
 
 ## Arquitectura e implementación
 
-La guía operativa completa (capa API, features, TanStack best practices, fases de trabajo y contratos con `role-api` / `role-commons`) está en:
-
-**[IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md)**
+- **Auditoría actual + plan de refactor (2026-07-21):** [ARCHITECTURE_AUDIT.md](./ARCHITECTURE_AUDIT.md) — verificación estructural, hallazgos priorizados y fases accionables para otro agente.
+- **Contratos API role-commons (2026-07-21):** [COMMONS_API_CONTRACTS_GUIDE.md](./COMMONS_API_CONTRACTS_GUIDE.md) — análisis de DTOs/schemas, parse de respuestas, plantilla para features y servicios futuros.
+- **Guía histórica de implementación (2026-07-20):** [IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md) — contexto original; gran parte ya aplicada. Usar el audit para el trabajo pendiente.
 
 ## Stack
 
@@ -25,9 +25,9 @@ La guía operativa completa (capa API, features, TanStack best practices, fases 
 
 ## Requisitos
 
-- Node.js >= 20
+- [Bun](https://bun.sh) >= 1.2 (package manager único)
 - `role-api` corriendo (ver su README para setup)
-- `role-commons` linkeado (via `npm link` o `file:`)
+- `role-commons` linkeado (via `bun link` o `file:`)
 
 ## Variables de entorno
 
@@ -40,21 +40,28 @@ Copia `.env.example` a `.env` y ajusta si tu API corre en otro puerto.
 ## Scripts
 
 ```bash
-npm run dev           # Desarrollo (puerto 3000)
-npm run build         # Build producción
-npm run test          # Tests unitarios (Vitest)
-npm run check         # Lint + formato (Biome)
-npm run format        # Formatear código
-npm run lint          # Solo lint
-npm run generate-routes  # Regenerar route tree
+bun run dev             # Desarrollo (puerto 3000)
+bun run build           # Build producción
+bun run test            # Tests unitarios (Vitest)
+bun run typecheck       # TypeScript check (tsc --noEmit)
+bun run check           # Lint + formato (Biome)
+bun run format          # Formatear código
+bun run lint            # Solo lint
+bun run generate-routes # Regenerar route tree
+bun run ci              # typecheck + check + test + build
 ```
+
+> ℹ️ Este proyecto usa **Bun** como package manager único.
+> No hay `package-lock.json` ni `pnpm-lock.yaml`.
+> Los scripts de CI asumen `bun install --frozen-lockfile`.
 
 ## Tests
 
 ### Unitarios (Vitest)
 
 ```bash
-npm test
+bun test
+bun run test:watch  # modo watch
 ```
 
 ### E2E (Playwright) — opcional
@@ -68,7 +75,7 @@ PLAYWRIGHT_ADMIN_PASSWORD=password123
 ```
 
 ```bash
-npx playwright test
+bun run test:e2e
 ```
 
 Si no hay credenciales, los tests se saltan automáticamente con un mensaje explicativo.
@@ -77,22 +84,23 @@ Si no hay credenciales, los tests se saltan automáticamente con un mensaje expl
 
 ```
 src/
-├── app/                     # Entry point del SPA
 ├── components/
-│   ├── data-table/          # Componentes reutilizables de tabla
-│   ├── layout/              # Layout principal (sidebar, header)
-│   └── ui/                  # shadcn primitives
+│   ├── data-table/          # Componentes reutilizables de tabla (shell genérico)
+│   ├── layout/              # Layout principal (sidebar, nav, header, logo)
+│   ├── media/               # Componentes de imágenes (field, thumbnail)
+│   └── ui/                  # shadcn/Base UI primitives
 ├── config/
 │   ├── env.ts               # Validación de env vars con Zod
 │   ├── navigation.ts        # Datos de navegación del sidebar
 │   └── query-client.ts      # Factory de QueryClient
 ├── features/
-│   ├── auth/                # Auth feature (api, queries, forms)
+│   ├── auth/                # Auth feature (api, queries, forms, guards)
 │   └── categories/          # Categories feature (api, queries, forms, tables, components)
+├── hooks/                   # Hooks transversales de UI
 ├── lib/
-│   ├── api/                 # HTTP client, errors, helpers
-│   └── utils.ts             # Utilidades genéricas
-└── routes/                  # TanStack Router file-based routes
+│   ├── api/                 # Transporte HTTP (client, errors, helpers)
+│   └── utils.ts             # Utilidades genéricas (cn)
+└── routes/                  # TanStack Router file-based routes (thin: solo wiring)
     ├── __root.tsx
     ├── _layout.tsx
     ├── _layout.home.tsx
@@ -104,13 +112,18 @@ src/
 
 ## Features
 
-Cada feature sigue la misma estructura:
+Cada feature sigue la misma estructura (ver [contrato §4.4](ARCHITECTURE_AUDIT.md#44-contrato-de-un-feature-checklist-al-crear-uno-nuevo)):
 
 ```
 features/<name>/
-├── api/           # Funciones de API (llamadas HTTP)
+├── api/           # Funciones de API puras tipadas con commons
 ├── queries/       # TanStack Query keys + queryOptions + hooks
-├── forms/         # TanStack Form components
-├── tables/        # TanStack Table columns + DataTable
-└── components/    # Componentes de UI específicos del feature
+├── forms/         # TanStack Form components (opcional)
+├── tables/        # TanStack Table columns + cells (NO el shell genérico)
+├── components/    # Drawers, dialogs del feature
+├── utils/         # Opcional
+└── index.ts       # API pública del feature (solo barrel exports)
 ```
+
+> Las rutas importan features **solo** vía `@/features/<name>` (barrel).
+> El DataTable shell genérico vive en `components/data-table/`.

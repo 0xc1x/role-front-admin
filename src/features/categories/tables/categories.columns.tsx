@@ -1,6 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import type { CategoryDto } from "@0xc1x/role-commons";
-import { DataTableColumnHeader } from "@/components/data-table/header-columns";
+import { DataTableColumnHeader } from "@/components/data-table/column-header";
 import { ActiveCell } from "./cells/active-cell";
 import { ImageCell } from "./cells/image-cell";
 import { ActionCell } from "./cells/action-cell";

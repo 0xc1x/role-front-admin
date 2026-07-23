@@ -1,7 +1,15 @@
-import { defineConfig } from 'vitest/config'
+import path from "node:path";
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  test: {
-    exclude: ['tests/**', 'node_modules/**'],
-  },
-})
+	resolve: {
+		alias: {
+			"@": path.resolve(__dirname, "./src"),
+		},
+	},
+	test: {
+		environment: "jsdom",
+		exclude: ["tests/**", "node_modules/**", "dist/**"],
+		include: ["src/**/*.{test,spec}.{ts,tsx}"],
+	},
+});

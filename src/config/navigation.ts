@@ -101,7 +101,7 @@ export const navMain: NavMainItem[] = [
 
 export const projects: NavProject[] = [
 	{
-		name: "Feautures Flags",
+		name: "Feature Flags",
 		url: "#",
 		icon: ToggleLeft,
 	},

@@ -7,3 +7,6 @@ export {
 	useDeleteCategory,
 	useUpdateCategory,
 } from "./queries/categories.queries";
+export { CategoryCreateDrawer } from "./components/category-create-drawer";
+export { CategoryUpdateDrawer } from "./components/category-update-drawer";
+export { columns as categoriesColumns } from "./tables/categories.columns";
