@@ -13,6 +13,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LayoutSlidesRouteImport } from './routes/_layout.slides'
 import { Route as LayoutHomeRouteImport } from './routes/_layout.home'
 import { Route as LayoutCategoriasRouteImport } from './routes/_layout.categorias'
 
@@ -35,6 +36,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LayoutSlidesRoute = LayoutSlidesRouteImport.update({
+  id: '/slides',
+  path: '/slides',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutHomeRoute = LayoutHomeRouteImport.update({
   id: '/home',
   path: '/home',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/categorias': typeof LayoutCategoriasRoute
   '/home': typeof LayoutHomeRoute
+  '/slides': typeof LayoutSlidesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/categorias': typeof LayoutCategoriasRoute
   '/home': typeof LayoutHomeRoute
+  '/slides': typeof LayoutSlidesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -68,12 +76,13 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_layout/categorias': typeof LayoutCategoriasRoute
   '/_layout/home': typeof LayoutHomeRoute
+  '/_layout/slides': typeof LayoutSlidesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/signup' | '/categorias' | '/home'
+  fullPaths: '/' | '/login' | '/signup' | '/categorias' | '/home' | '/slides'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/signup' | '/categorias' | '/home'
+  to: '/' | '/login' | '/signup' | '/categorias' | '/home' | '/slides'
   id:
     | '__root__'
     | '/'
@@ -82,6 +91,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_layout/categorias'
     | '/_layout/home'
+    | '/_layout/slides'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -121,6 +131,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_layout/slides': {
+      id: '/_layout/slides'
+      path: '/slides'
+      fullPath: '/slides'
+      preLoaderRoute: typeof LayoutSlidesRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/home': {
       id: '/_layout/home'
       path: '/home'
@@ -141,11 +158,13 @@ declare module '@tanstack/react-router' {
 interface LayoutRouteChildren {
   LayoutCategoriasRoute: typeof LayoutCategoriasRoute
   LayoutHomeRoute: typeof LayoutHomeRoute
+  LayoutSlidesRoute: typeof LayoutSlidesRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutCategoriasRoute: LayoutCategoriasRoute,
   LayoutHomeRoute: LayoutHomeRoute,
+  LayoutSlidesRoute: LayoutSlidesRoute,
 }
 
 const LayoutRouteWithChildren =

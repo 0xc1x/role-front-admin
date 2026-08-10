@@ -44,8 +44,8 @@ export const navMain: NavMainItem[] = [
 		icon: LayoutList,
 	},
 	{
-		title: "Banners",
-		url: "#",
+		title: "Slides",
+		url: "/slides",
 		icon: Projector,
 	},
 	{

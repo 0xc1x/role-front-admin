@@ -8,23 +8,20 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { ImageThumbnail } from "@/components/media/image-thumbnail";
-import type { CategoryDto } from "@0xc1x/role-commons";
-import type { Row } from "@tanstack/react-table";
-import { useUpdateCategory, useUploadImage } from "../../queries/categories.queries";
 
-export function ImageCell({ row }: { row: Row<CategoryDto> }) {
-	const imageUrl = row.original.image_url;
-	const name = row.original.name;
+interface ImageCellProps {
+	imageUrl: string | null;
+	name: string;
+	onSave: (file: File | null) => Promise<void>;
+}
 
+export function ImageCell({ imageUrl, name, onSave }: ImageCellProps) {
 	const [open, setOpen] = useState(false);
 	const [file, setFile] = useState<File | string | null>(imageUrl);
+	const [isPending, setIsPending] = useState(false);
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	const previewUrl = usePreviewUrl(file);
-
-	const uploadMutation = useUploadImage();
-	const updateMutation = useUpdateCategory();
-	const isPending = uploadMutation.isPending || updateMutation.isPending;
 
 	const hasChanges = file instanceof File || file !== imageUrl;
 
@@ -34,19 +31,13 @@ export function ImageCell({ row }: { row: Row<CategoryDto> }) {
 	};
 
 	const handleSave = async () => {
-		if (file instanceof File) {
-			const { url } = await uploadMutation.mutateAsync(file);
-			await updateMutation.mutateAsync({
-				id: row.original.id,
-				body: { image_url: url },
-			});
-		} else if (file === null && imageUrl !== null) {
-			await updateMutation.mutateAsync({
-				id: row.original.id,
-				body: { image_url: null },
-			});
+		setIsPending(true);
+		try {
+			await onSave(file instanceof File ? file : null);
+			setOpen(false);
+		} finally {
+			setIsPending(false);
 		}
-		setOpen(false);
 	};
 
 	return (
@@ -73,7 +64,6 @@ export function ImageCell({ row }: { row: Row<CategoryDto> }) {
 					Imagen de <span className="text-muted-foreground">{name}</span>
 				</p>
 
-				{/* Preview grande / dropzone si aún no hay imagen */}
 				{previewUrl ? (
 					<div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-lg border bg-muted/30">
 						<img
@@ -111,7 +101,6 @@ export function ImageCell({ row }: { row: Row<CategoryDto> }) {
 					</div>
 				)}
 
-				{/* Input oculto + botón de reemplazo, solo si ya hay preview */}
 				{previewUrl && (
 					<>
 						<input

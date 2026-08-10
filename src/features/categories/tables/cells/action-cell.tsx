@@ -23,8 +23,8 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Loader2 } from "lucide-react";
-import { useDeleteCategory } from "@/features/categories";
-import { CategoryUpdateDrawer } from "../../components/category-update-drawer";
+import { CategoryUpdateDrawer, useDeleteCategory } from "@/features/categories";
+
 
 export function ActionCell({ row }: { row: Row<CategoryDto> }) {
 	const [editingCategory, setEditingCategory] = useState<CategoryDto | null>(
